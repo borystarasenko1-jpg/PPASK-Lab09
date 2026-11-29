@@ -3,6 +3,7 @@ using BuildingControl.Web.Models;
 using BuildingControl.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BuildingControl.Web.Controllers
 {
@@ -36,7 +37,7 @@ namespace BuildingControl.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = "CanReadSavings")]
-        public IActionResult Save()
+        public async Task<IActionResult> Save()
         {
             foreach (var r in _cache.GetAll())
             {
@@ -48,16 +49,16 @@ namespace BuildingControl.Web.Controllers
                     MeasuredAtUtc = r.MeasuredAtUtc
                 });
             }
-            _db.SaveChanges();
+            await _db.SaveChangesAsync();
             return RedirectToAction("History");
         }
 
-        public IActionResult History()
+        public async Task<IActionResult> History()
         {
-            var samples = _db.SensorSamples
+            var samples = await _db.SensorSamples
                 .OrderByDescending(s => s.Id)
                 .Take(50)
-                .ToList();
+                .ToListAsync();
 
             return View(samples);
         }
